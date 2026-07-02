@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最簡單的問題，最難的答案｜和風熱血版</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;
+    font-family:"DFKai-SB","KaiTi","Yu Mincho","Noto Serif TC","Microsoft JhengHei",serif;
+    color:#f5efe2;-webkit-font-smoothing:antialiased;}
+  #stage{position:fixed;overflow:hidden;background:#0a0a10;--vw:9.6px;}
+  #darkness{position:absolute;inset:0;background:#050308;opacity:0;will-change:opacity;pointer-events:none;z-index:8;}
+  .ichimatsu{position:absolute;inset:0;opacity:.10;background:repeating-conic-gradient(#1c3a2e 0% 25%,#0c0e12 0% 50%) 0 0/9vh 9vh;}
+
+  .scene{position:absolute;inset:0;opacity:0;will-change:opacity;overflow:hidden;}
+  .cam{position:absolute;inset:-3%;will-change:transform;transform-origin:50% 50%;}
+  .center{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);text-align:center;line-height:1.6;z-index:5;}
+  .lower{position:absolute;left:7%;right:7%;bottom:17%;text-align:center;line-height:1.5;z-index:5;}
+  .big{font-weight:700;letter-spacing:.1em;font-size:min(5.6vw,6.4vh);}
+  .mid{font-weight:700;letter-spacing:.07em;font-size:min(3.4vw,4vh);}
+  .ink{color:#f7f2e6;text-shadow:0 0 .18em #000,0 .1em .8em rgba(0,0,0,.95),0 0 1.4em rgba(232,56,13,.25);}
+  .cur{display:inline-block;width:.08em;height:1em;background:currentColor;margin-left:.06em;vertical-align:-0.12em;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  #clock{position:absolute;right:7%;top:12%;font-family:"Consolas",monospace;z-index:6;
+    font-size:min(3vw,3.4vh);letter-spacing:.1em;color:#c8d6ee;opacity:0;text-shadow:0 0 .6em rgba(0,0,20,.9);will-change:opacity;}
+
+  /* ===== 場景1：黑幕・刀光劈開・書法問句 ===== */
+  #s1 .bg{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,#16121e 0%,#0a0810 60%,#050408 100%);}
+  .slash{position:absolute;left:-20%;right:-20%;top:48%;height:.5vh;transform:rotate(-14deg);opacity:0;z-index:3;
+    background:linear-gradient(90deg,transparent,#fff 18%,#dff2ff 50%,#fff 82%,transparent);
+    box-shadow:0 0 3vh 1vh rgba(190,225,255,.7);will-change:opacity;}
+  #q1wrap{top:34%;transform:none;}
+  #q1{font-size:min(6vw,7vh);letter-spacing:.14em;}
+
+  /* ===== 場景2：市松紋前・四隊士剪影 ===== */
+  #s2 .bg{position:absolute;inset:0;background:linear-gradient(180deg,#101018 0%,#141220 55%,#0b0a12 100%);}
+  #s2 .moonr{position:absolute;left:50%;top:30%;width:34vh;height:34vh;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(214,60,20,.32) 0%,rgba(214,60,20,.12) 48%,transparent 70%);}
+  #villagers{position:absolute;left:5%;right:5%;bottom:17%;display:flex;justify-content:space-around;align-items:flex-end;z-index:4;}
+  .vil{display:flex;flex-direction:column;align-items:center;gap:1.4vh;width:20%;position:relative;}
+  .vil .aura{position:absolute;left:50%;bottom:0;width:150%;height:130%;transform:translateX(-50%);border-radius:50% 50% 0 0;opacity:0;transition:opacity 1s;
+    background:radial-gradient(60% 80% at 50% 90%,var(--c) 0%,transparent 68%);filter:blur(1vh);}
+  .vil.lit .aura{opacity:.55;}
+  .vil svg{width:min(9vw,14.5vh);height:auto;position:relative;filter:drop-shadow(0 .4vh 1vh rgba(0,0,0,.8));transition:filter 1s;}
+  .vil.lit svg{filter:drop-shadow(0 0 2.2vh var(--c)) brightness(1.15);}
+  .plaque{writing-mode:vertical-rl;font-weight:700;font-size:min(2.4vw,2.9vh);letter-spacing:.18em;color:#e8dcc0;position:relative;z-index:2;
+    background:linear-gradient(180deg,#2b2018,#1a130c);padding:.7em .3em;border:1px solid #7a5c30;border-radius:.2em;
+    box-shadow:0 .4vh 1.2vh rgba(0,0,0,.7);opacity:.45;transition:opacity 1s,box-shadow 1s,color 1s;}
+  .vil.lit .plaque{opacity:1;color:#fff;box-shadow:0 0 2vh var(--c);}
+
+  /* ===== 場景3：紙符雪舞・青海波 ===== */
+  #s3 .bg{position:absolute;inset:0;background:linear-gradient(180deg,#0c1428 0%,#14213e 50%,#0a1020 100%);}
+  #s3 .wave{position:absolute;left:-6%;right:-6%;bottom:-4%;height:44%;opacity:.5;
+    background:radial-gradient(circle at 50% 130%,transparent 60%,rgba(110,160,220,.55) 61% 65%,transparent 66%) 0 0/16vh 12vh,
+               radial-gradient(circle at 0% 130%,transparent 60%,rgba(110,160,220,.55) 61% 65%,transparent 66%) 8vh 6vh/16vh 12vh;}
+  .paper{position:absolute;top:-16vh;background:linear-gradient(180deg,#f2ecdc,#ded4b8);border:1px solid rgba(60,50,30,.4);
+    box-shadow:0 .4vh 1.2vh rgba(0,0,0,.5);will-change:transform;animation:pfall linear infinite;}
+  .paper::before{content:"";position:absolute;inset:14% 30%;background:rgba(180,40,20,.55);}
+  @keyframes pfall{0%{transform:translateY(0) rotate(-16deg);}25%{transform:translateY(32vh) rotate(10deg) translateX(3vw);}50%{transform:translateY(64vh) rotate(-12deg) translateX(-2vw);}75%{transform:translateY(96vh) rotate(8deg) translateX(2.5vw);}100%{transform:translateY(130vh) rotate(-10deg);}}
+  #labels{position:absolute;inset:0;z-index:4;}
+  .tcard{position:absolute;opacity:0;transition:opacity .6s,transform .6s;transform:translateY(1.5vh);writing-mode:vertical-rl;
+    background:linear-gradient(180deg,#241a10,#170f08);border:1px solid #8a6a34;border-radius:.25em;
+    padding:.8em .34em;font-weight:700;font-size:min(2.6vw,3.2vh);color:#f0d896;letter-spacing:.16em;
+    box-shadow:0 .6vh 1.8vh rgba(0,0,0,.75),inset 0 0 1vh rgba(240,216,150,.12);}
+  .tcard.on{opacity:1;transform:translateY(0);}
+
+  /* ===== 場景A：藍焰×綠焰對撞 ===== */
+  #sA .bg{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 40%,#141018 0%,#0a080e 60%,#050407 100%);}
+  #sA .flL{position:absolute;left:4%;top:16%;width:42%;height:64%;background:radial-gradient(50% 60% at 60% 50%,rgba(70,140,255,.4) 0%,transparent 70%);filter:blur(.6vh);}
+  #sA .flR{position:absolute;right:4%;top:16%;width:42%;height:64%;background:radial-gradient(50% 60% at 40% 50%,rgba(60,220,140,.34) 0%,transparent 70%);filter:blur(.6vh);}
+  #sA .conflict{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:min(4vw,5vh);z-index:3;}
+  .bladeTag{writing-mode:vertical-rl;font-weight:800;letter-spacing:.2em;font-size:min(3vw,3.8vh);padding:1em .42em;border-radius:.2em;
+    box-shadow:0 1vh 3vh rgba(0,0,0,.7);}
+  .bladeTag.l{background:linear-gradient(180deg,#12203c,#0b1526);color:#bcd8ff;border:1px solid #4a76b8;text-shadow:0 0 1vh rgba(120,180,255,.8);}
+  .bladeTag.r{background:linear-gradient(180deg,#0f2a1a,#081a10);color:#a8f0c6;border:1px solid #3f8a5e;text-shadow:0 0 1vh rgba(100,230,160,.8);}
+  .neq{font-size:min(7vw,9vh);font-weight:800;color:#ff7a36;text-shadow:0 0 2.4vh rgba(255,110,40,.8);animation:neqp 1s ease-in-out infinite;font-family:"Microsoft JhengHei",sans-serif;}
+  @keyframes neqp{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+
+  /* ===== 場景4：雪夜藍月 ===== */
+  #s4 .bg{position:absolute;inset:0;background:linear-gradient(180deg,#060a18 0%,#0c1430 46%,#131c38 70%,#0a0f1e 100%);}
+  #starfield{position:absolute;left:0;top:0;width:1px;height:1px;}
+  #s4 .moon{position:absolute;left:72%;top:12%;width:13vh;height:13vh;border-radius:50%;
+    background:radial-gradient(circle at 40% 38%,#e8f2ff,#b8d0f0 62%,rgba(184,208,240,0) 72%);box-shadow:0 0 7vh 1vh rgba(170,200,250,.4);}
+  .snow{position:absolute;top:-4vh;border-radius:50%;background:#eef4ff;opacity:.85;animation:snf linear infinite;will-change:transform;}
+  @keyframes snf{0%{transform:translateY(0);}50%{transform:translateY(58vh) translateX(-3vw);}100%{transform:translateY(118vh) translateX(2vw);}}
+  #s4 .hill{position:absolute;left:-5%;right:-5%;bottom:0;height:18%;background:linear-gradient(180deg,#d8e2f0 0%,#aeb econf 100%);border-radius:60% 60% 0 0/34% 34% 0 0;opacity:.85;background:linear-gradient(180deg,#dfe8f4,#b8c4d8);}
+
+  /* ===== 場景B：百燈夜行 ===== */
+  #sB .bg{position:absolute;inset:0;background:radial-gradient(115% 85% at 50% 20%,#160f18 0%,#0c0810 55%,#060408 100%);}
+  #bswarm{position:absolute;inset:8% 5% 24% 5%;display:grid;grid-template-columns:repeat(14,1fr);grid-auto-rows:1fr;gap:.7vh;z-index:2;}
+  .bcard{background:linear-gradient(180deg,#33202a,#1e1218);border:1px solid rgba(150,90,60,.35);border-radius:38% 38% 42% 42%/22% 22% 30% 30%;
+    opacity:0;will-change:opacity;box-shadow:inset 0 -.6vh 1vh rgba(255,150,80,.12);}
+  .bcard.hero{background:radial-gradient(circle at 50% 42%,#ffb066 0%,#e8380d 62%,#7a1a06 100%);border-color:#ffb066;
+    box-shadow:0 0 2.6vh rgba(255,110,40,.9),inset 0 0 1.2vh rgba(255,220,170,.6);}
+
+  /* ===== 場景5：旭日烈焰 ===== */
+  #s5 .bg{position:absolute;inset:0;background:linear-gradient(180deg,#1a0c14 0%,#3a1020 34%,#8a2a1a 62%,#d4581e 82%,#f2a24a 100%);}
+  #s5 .sunr{position:absolute;left:50%;top:74%;width:70vh;height:70vh;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,#ffe9b0 0%,#ffb054 30%,rgba(232,80,20,.6) 55%,rgba(232,80,20,0) 74%);}
+  .ember{position:absolute;bottom:-4vh;width:1vh;height:1vh;border-radius:50%;background:#ffb066;box-shadow:0 0 1.6vh rgba(255,140,60,.9);
+    animation:emb linear infinite;opacity:0;will-change:transform,opacity;}
+  @keyframes emb{0%{opacity:0;transform:translateY(0) scale(1);}12%{opacity:1;}100%{opacity:0;transform:translateY(-105vh) translateX(4vw) scale(.4);}}
+  #s5line{top:22%;transform:none;}
+
+  /* ===== 場景6：黑幕金字書法・定格 ===== */
+  #s6 .bg{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 46%,#181018 0%,#0a070c 62%,#050308 100%);}
+  #s6 .ring{position:absolute;left:50%;top:46%;width:56vh;height:56vh;border-radius:50%;transform:translate(-50%,-50%);
+    border:.5vh solid rgba(232,168,60,.5);box-shadow:0 0 4vh rgba(232,168,60,.4),inset 0 0 5vh rgba(232,120,40,.25);}
+  #s6 .center{top:46%;}
+  #ans{color:#ffe9b8;text-shadow:0 0 .2em #000,0 0 1em rgba(255,170,60,.6);}
+  #slogan{color:#ffb054;text-shadow:0 0 .2em #000,0 0 1.2em rgba(255,140,40,.8);font-size:min(6.4vw,7.4vh);}
+
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:9;background:radial-gradient(125% 105% at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.72) 100%);}
+  #grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;z-index:9;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .bar-cine{position:absolute;left:0;right:0;height:0;background:#000;z-index:20;pointer-events:none;transition:height .25s cubic-bezier(.7,0,.3,1);}
+  #barTop{top:0;} #barBot{bottom:0;}
+  body.cine #barTop,body.cine #barBot{height:12%;}
+
+  #bottomUI{position:absolute;left:0;right:0;bottom:0;z-index:25;padding:7px 16px 9px;background:linear-gradient(0deg,rgba(10,6,4,.95) 58%,rgba(10,6,4,0));opacity:0;transition:opacity .5s;font-family:"Microsoft JhengHei",sans-serif;}
+  #bottomUI.show{opacity:1;}
+  #tlPhases{display:flex;gap:4px;max-width:1000px;margin:0 auto;}
+  .ph{flex:1;cursor:pointer;text-align:center;padding:4px 2px 8px;border-radius:5px;position:relative;transition:background .3s;}
+  .ph:hover{background:rgba(232,120,60,.12);}
+  .ph .dot{width:9px;height:9px;border-radius:50%;background:#3a2420;margin:0 auto 3px;border:2px solid #6a4030;transition:all .3s;}
+  .ph.done .dot{background:#c86a3a;border-color:#e89060;}
+  .ph.active .dot{background:#ffd9b0;border-color:#fff;box-shadow:0 0 10px #ff9a50;}
+  .ph .pn{font-size:min(1.15vw,1.5vh);color:#b08a74;white-space:nowrap;}
+  .ph.active .pn{color:#ffe4cc;font-weight:700;}
+  .ph .pb{position:absolute;left:8%;right:8%;bottom:1px;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+  .ph .pb i{display:block;height:100%;width:0;background:#ff9a50;}
+  #tlCtrl{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap;}
+  #tlCtrl button{background:rgba(28,16,10,.88);border:1px solid rgba(232,140,80,.35);color:#f5e2d0;border-radius:5px;padding:5px 12px;font-size:min(1.35vw,1.7vh);cursor:pointer;font-family:inherit;}
+  #tlCtrl button:hover{border-color:#ff9a50;color:#fff;}
+  #tlCtrl button.on{background:rgba(232,120,60,.2);border-color:#ff9a50;color:#fff;}
+  #tlCtrl .sep{color:#5c3a28;}
+  #tlCtrl select{background:rgba(28,16,10,.9);border:1px solid rgba(232,140,80,.35);color:#f5e2d0;border-radius:5px;padding:5px 7px;font-size:min(1.2vw,1.55vh);font-family:inherit;max-width:26vw;cursor:pointer;}
+
+  #start{position:absolute;inset:0;z-index:40;background:radial-gradient(120% 100% at 50% 42%,#1c1220 0%,#0c0810 62%,#060408 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;transition:opacity .8s;}
+  #start.hide{opacity:0;pointer-events:none;}
+  #start .ichimatsu{opacity:.14;}
+  #start .kick{letter-spacing:.5em;color:#c86a3a;font-size:min(1.5vw,1.8vh);font-weight:700;z-index:1;}
+  #start h1{font-size:min(5vw,5.8vh);font-weight:700;letter-spacing:.12em;color:#f7f2e6;text-shadow:0 0 .2em #000,0 0 1em rgba(232,80,20,.5);z-index:1;}
+  #start .meta{color:#b08a74;font-size:min(1.6vw,1.9vh);z-index:1;}
+  #playBtn{margin-top:1.5vh;padding:1.3vh 5vw;font-size:min(2.1vw,2.4vh);letter-spacing:.3em;text-indent:.3em;color:#fff2e0;cursor:pointer;font-family:inherit;font-weight:700;border:1px solid #ff9a50;border-radius:6px;background:linear-gradient(180deg,#c8380d,#8a2408);box-shadow:0 0 3vh rgba(232,80,20,.5);z-index:1;}
+  #playBtn:hover{filter:brightness(1.15);}
+  #start .keys{margin-top:1.6vh;color:#8a6a58;font-size:min(1.3vw,1.6vh);line-height:1.9;text-align:center;z-index:1;}
+  #start .keys b{color:#e8a878;font-weight:700;}
+  #start .vrow{margin-top:1.4vh;color:#d8b49a;font-size:min(1.5vw,1.8vh);display:flex;align-items:center;gap:.6em;z-index:1;}
+  #start .vrow select{background:rgba(28,16,10,.92);border:1px solid #8a5c3a;color:#f5e2d0;border-radius:5px;padding:.6vh 1vh;font-size:min(1.4vw,1.7vh);font-family:inherit;max-width:46vw;cursor:pointer;}
+
+  #rotate{display:none;}
+  @media (max-width:860px){
+    #tlPhases{display:none;}
+    #tlCtrl{gap:6px;row-gap:8px;padding:0 2vw;}
+    #tlCtrl button{font-size:14px;padding:9px 13px;}
+    #tlCtrl select{font-size:13px;padding:8px;max-width:42vw;}
+    #start h1{font-size:7vw;} #start .meta{font-size:3.5vw;} #start .kick{font-size:3vw;letter-spacing:.3em;}
+    #start .keys{display:none;}
+    #start .vrow{flex-wrap:wrap;justify-content:center;font-size:4vw;gap:.4em;}
+    #start .vrow select{font-size:4vw;padding:10px;max-width:84vw;}
+    #playBtn{font-size:5vw;padding:3.2vw 12vw;}
+    .big{font-size:min(7.6vw,8.8vh)!important;} .mid{font-size:min(5vw,5.8vh)!important;}
+  }
+  @media (max-width:860px) and (orientation:portrait){
+    #rotate{display:flex;position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;
+      background:radial-gradient(120% 100% at 50% 42%,#1c1220,#060408 80%);color:#f5e2d0;text-align:center;padding:10vw;}
+    #rotate .ic{font-size:17vw;animation:rotanim 2.6s ease-in-out infinite;}
+    #rotate h2{font-size:6vw;font-weight:700;}
+    #rotate p{font-size:4vw;color:#b08a74;line-height:1.8;}
+  }
+  @keyframes rotanim{0%,35%{transform:rotate(0);}55%,100%{transform:rotate(90deg);}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="scene" id="s1"><div class="cam" id="cam1">
+    <div class="bg"></div><div class="ichimatsu"></div>
+    <div class="slash" id="slash1"></div>
+    <div class="center" id="q1wrap"><div class="big ink" id="q1"></div></div>
+  </div></div>
+
+  <div class="scene" id="s2"><div class="cam" id="cam2">
+    <div class="bg"></div><div class="ichimatsu"></div><div class="moonr"></div>
+    <div id="villagers"></div>
+    <div class="lower mid ink" id="s2line">一個問題，被切成<b style="color:#ff8a4a">四塊</b>。</div>
+  </div></div>
+
+  <div class="scene" id="s3"><div class="cam" id="cam3">
+    <div class="bg"></div><div class="wave"></div>
+    <div id="papers"></div>
+    <div class="lower mid ink" id="s3line">六張表，<b style="color:#ff8a4a">怎麼也對不完</b>。</div>
+  </div><div id="labels"></div></div>
+
+  <div class="scene" id="sA"><div class="cam" id="camA">
+    <div class="bg"></div><div class="flL"></div><div class="flR"></div>
+    <div class="conflict">
+      <div class="bladeTag l">ERP</div>
+      <div class="neq">≠</div>
+      <div class="bladeTag r">新得利</div>
+    </div>
+    <div class="lower mid ink" id="sAline">ERP 一個數，新得利另一個數。到底，<b style="color:#ff8a4a">信哪一個</b>？</div>
+  </div></div>
+
+  <div class="scene" id="s4"><div class="cam" id="cam4">
+    <div class="bg"></div><div id="starfield"></div><div class="moon"></div><div id="snows"></div><div class="hill"></div>
+    <div class="center" style="top:40%"><div class="mid ink" id="s4a" style="font-size:min(2.8vw,3.2vh);margin-bottom:1.5vh;color:#9fb2d0">忙了一整天。</div>
+      <div class="big ink" id="s4b">還是不確定——<br>算得<b style="color:#ff8a4a">對不對</b>。<span class="cur"></span></div></div>
+  </div></div>
+
+  <div class="scene" id="sB"><div class="cam" id="camB">
+    <div class="bg"></div>
+    <div id="bswarm"></div>
+    <div class="lower mid ink" id="sBline">而這，只是這週的<b style="color:#ff8a4a">其中一個</b>品項。</div>
+  </div></div>
+
+  <div class="scene" id="s5"><div class="cam" id="cam5">
+    <div class="bg"></div><div class="sunr"></div><div id="embers"></div>
+    <div class="center" id="s5wrap"><div class="big ink" id="s5line"><span style="color:#c89a80">如果……</span><br>有一個<span style="color:#ffb054">「懂供應鏈的 AI 同事」</span>？</div></div>
+  </div></div>
+
+  <div class="scene" id="s6"><div class="cam" id="cam6">
+    <div class="bg"></div><div class="ring"></div><div id="embers6"></div>
+    <div class="center">
+      <div class="mid ink" id="askback" style="margin-bottom:1.8vh;color:#b09a84"></div>
+      <div class="big" id="ans"></div>
+      <div class="big" id="slogan" style="opacity:0;margin-top:2.2vh;letter-spacing:.34em">隨問，隨答。</div>
+    </div>
+  </div></div>
+
+  <div id="clock">09:14</div>
+  <div id="darkness"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div class="bar-cine" id="barTop"></div>
+  <div class="bar-cine" id="barBot"></div>
+
+  <div id="bottomUI">
+    <div id="tlPhases"></div>
+    <div id="tlCtrl">
+      <button id="btnPrev">⏮ 上一段</button>
+      <button id="btnPlay2">⏸ 暫停</button>
+      <button id="btnNext2">下一段 ⏭</button>
+      <span class="sep">｜</span>
+      <button id="btnSpeed">速度 ×1</button>
+      <span class="sep">｜</span>
+      <button id="btnMute2" class="on">🔊 音樂</button>
+      <select id="styleSel" title="音樂風格"></select>
+      <button id="btnNarr2" class="on">🗣 旁白</button>
+      <select id="langSel" title="旁白語言"></select>
+      <button id="btnReplay2">↻ 重播</button>
+    </div>
+  </div>
+
+  <div id="start">
+    <div class="ichimatsu"></div>
+    <div class="kick">SUPPLY CHAIN ‧ 開場 ‧ 和風熱血版</div>
+    <h1>最簡單的問題，最難的答案</h1>
+    <div class="meta">含旁白約 1～1.5 分鐘 ‧ 關閉旁白約 60 秒 ‧ 建議全螢幕</div>
+    <button id="playBtn">▶ 開 始</button>
+    <div class="keys"><b>空白鍵</b> 暫停／繼續　　<b>→ / 點擊</b> 下一段　　<b>R</b> 重播　　<b>音樂🔊</b> M　　<b>旁白🗣</b> N</div>
+    <div class="vrow">🌐 旁白語言：<select id="langSel0" title="旁白語言"></select>　🎵 音樂：<select id="styleSel0" title="音樂風格"></select></div>
+  </div>
+</div>
+
+<div id="rotate"><div class="ic">📱</div><h2>請將手機橫放觀看</h2><p>這是 16:9 電影規格的開場影片<br>橫放才能完整、清晰呈現</p></div>
+
+<script>
+'use strict';
+(function(){
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+
+const DUR=[5,11,10,7,5,7,9,4];
+const B=[0];DUR.forEach(d=>B.push(B[B.length-1]+d));
+const TOTAL=B[B.length-1];
+const FADE=0.45;
+let t=0,playing=false,started=false,lastTs=0,VW=9.6;
+
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const easeIO=x=>{x=clamp(x,0,1);return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const easeOut=x=>{x=clamp(x,0,1);return 1-Math.pow(1-x,3);};
+function pw(times,vals){if(t<=times[0])return vals[0];for(let i=1;i<times.length;i++){if(t<=times[i]){const p=(t-times[i-1])/(times[i]-times[i-1]);return vals[i-1]+(vals[i]-vals[i-1])*smooth(p);}}return vals[vals.length-1];}
+
+let _lw=0,_lh=0;
+function layout(){const W=innerWidth,H=innerHeight;if(W<2||H<2)return;let w=W,h=W*9/16;if(h>H){h=H;w=H*16/9;}stage.style.width=w+'px';stage.style.height=h+'px';stage.style.left=(W-w)/2+'px';stage.style.top=(H-h)/2+'px';VW=w/100;stage.style.setProperty('--vw',VW+'px');}
+function checkLayout(){if(innerWidth!==_lw||innerHeight!==_lh){_lw=innerWidth;_lh=innerHeight;layout();}}
+addEventListener('resize',layout);addEventListener('load',layout);
+
+// 場景2：四隊士（持刀剪影＋直書木牌）
+const DEPTS=['倉管','生管','採購','品管'];
+const VILC=['#4a90e8','#3fd07a','#ff9a3c','#c070ff'];
+function vilSVG(){return '<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">'
+ +'<ellipse cx="50" cy="145" rx="30" ry="4" fill="rgba(0,0,0,.6)"/>'
+ +'<path d="M32 143 Q26 96 40 80 L60 80 Q74 96 68 143 Z" fill="#181820"/>'
+ +'<path d="M28 88 Q50 74 72 88 L64 122 Q50 112 36 122 Z" fill="#20202c"/>'
+ +'<circle cx="50" cy="60" r="15" fill="#181820"/>'
+ +'<path d="M36 52 Q50 42 64 52 L64 60 Q50 52 36 60 Z" fill="#10101a"/>'
+ +'<path d="M66 86 L92 44" stroke="#c8d6e8" stroke-width="3.4" stroke-linecap="round"/>'
+ +'<path d="M63 92 L70 82" stroke="#5c4626" stroke-width="6" stroke-linecap="round"/>'
+ +'</svg>';}
+(function(){const w=$('villagers');DEPTS.forEach((d,i)=>{const v=document.createElement('div');v.className='vil';v.style.setProperty('--c',VILC[i]);
+  v.innerHTML='<div class="aura"></div><div class="plaque">'+d+'</div>'+vilSVG();w.appendChild(v);});})();
+const vilEls=[...document.querySelectorAll('.vil')];
+const deptEls=[...document.querySelectorAll('.plaque')];
+let qTarget=-1;
+
+// 場景3：紙符 + 直書木簡表名
+(function(){const w=$('papers');for(let k=0;k<24;k++){const p=document.createElement('div');p.className='paper';
+  const sz=2.6+Math.random()*2.6;p.style.width=sz+'vh';p.style.height=sz*2.6+'vh';
+  p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(6+Math.random()*8)+'s';
+  p.style.animationDelay=(-Math.random()*14)+'s';p.style.opacity=(0.4+Math.random()*0.5).toFixed(2);
+  w.appendChild(p);}})();
+const LBL=['庫存表','預估表','交期表','採購單','驗收紀錄','品檢記錄'];
+const LBL_AT=[0.7,1.5,2.3,3.1,3.9,4.7];
+const lblShown=[0,0,0,0,0,0];
+const TPOS=[[12,14,-4],[27,26,3],[42,12,-2],[57,26,3],[71,13,-3],[85,25,4]];
+const lblEls=[];LBL.forEach((txt,k)=>{const d=document.createElement('div');d.className='tcard';d.textContent=txt;
+  d.style.left=TPOS[k][0]+'%';d.style.top=TPOS[k][1]+'%';d.style.transform+=' rotate('+TPOS[k][2]+'deg)';
+  $('labels').appendChild(d);lblEls.push(d);});
+
+// 場景4：星空＋雪
+(function(){const sf=$('starfield');let sh=[];for(let k=0;k<90;k++){const x=Math.random()*178-3,y=Math.random()*55,s=Math.random();
+  sh.push(x+'vw '+y+'vh 0 '+(s*0.14)+'vh rgba(220,235,255,'+(0.3+s*0.6).toFixed(2)+')');}
+  sf.style.boxShadow=sh.join(',');})();
+(function(){const w=$('snows');for(let k=0;k<30;k++){const s=document.createElement('div');s.className='snow';
+  const sz=(0.4+Math.random()*0.7).toFixed(2);s.style.width=sz+'vh';s.style.height=sz+'vh';
+  s.style.left=(Math.random()*100)+'%';s.style.animationDuration=(8+Math.random()*8)+'s';
+  s.style.animationDelay=(-Math.random()*16)+'s';w.appendChild(s);}})();
+
+// 場景B：百燈
+const bcards=[];
+(function(){const bw=$('bswarm');if(!bw)return;const N=140,hero=Math.floor(N*0.46);
+  for(let k=0;k<N;k++){const d=document.createElement('div');d.className='bcard'+(k===hero?' hero':'');d.dataset.delay=(k===hero?0:(0.4+Math.random()*3.8)).toFixed(2);bw.appendChild(d);bcards.push(d);}})();
+
+// 場景5/6：灰燼
+function mkEmbers(id,n){const w=$(id);if(!w)return;for(let k=0;k<n;k++){const e=document.createElement('div');e.className='ember';
+  e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(5+Math.random()*6)+'s';
+  e.style.animationDelay=(-Math.random()*11)+'s';w.appendChild(e);}}
+mkEmbers('embers',22);mkEmbers('embers6',16);
+
+function typeInto(el,text,startLs,cps,ls,showCursor){
+  const n=Math.floor(clamp((ls-startLs)*cps,0,text.length));
+  el.innerHTML=text.slice(0,n).replace(/\n/g,'<br>')+(showCursor?'<span class="cur"></span>':'');
+  return n>=text.length;
+}
+
+// ===== 音樂（Web Audio）— 預設電影弦樂 =====
+const M={ctx:null,master:null,mlp:null,lim:null,bus:null,padOsc:[],padGain:null,padFilt:null,revWet:null,muted:false,vol:0.42,sched:0,beat:0};
+const STYLES={
+ cinematic:{name:'🎬 電影弦樂',padMul:1,cutMul:1,pianoMul:1,pulseMul:1,rev:0.55,arp:0,bell:0},
+ piano:{name:'🎹 溫暖鋼琴',padMul:0.55,cutMul:1.5,pianoMul:2.0,pulseMul:0.3,rev:0.62,arp:0,bell:0},
+ ambient:{name:'🌌 空靈氛圍',padMul:1.4,cutMul:0.85,pianoMul:0.7,pulseMul:0.1,rev:1.0,arp:0,bell:1},
+ tech:{name:'⚡ 輕快科技',padMul:0.7,cutMul:1.7,pianoMul:0.5,pulseMul:0.75,rev:0.32,arp:1,bell:0}
+};
+let styleKey='cinematic';const ST=()=>STYLES[styleKey];
+function applyStyle(k){if(!STYLES[k])return;styleKey=k;const a=$('styleSel'),b=$('styleSel0');if(a)a.value=k;if(b)b.value=k;if(M.revWet)M.revWet.gain.value=ST().rev;if(M.ctx)musicScene(sceneAt(t));}
+function buildStyleSel(){['styleSel','styleSel0'].forEach(id=>{const sel=$(id);if(!sel)return;sel.innerHTML='';Object.keys(STYLES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STYLES[k].name;sel.appendChild(o);});sel.value=styleKey;});}
+buildStyleSel();
+function _impulse(c,dur,decay){const len=Math.floor(c.sampleRate*dur);const b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}return b;}
+function initAudio(){if(M.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=M.ctx=new AC();
+  M.master=c.createGain();M.master.gain.value=M.vol;
+  M.mlp=c.createBiquadFilter();M.mlp.type='lowpass';M.mlp.frequency.value=5200;M.master.connect(M.mlp);
+  M.lim=c.createDynamicsCompressor();M.lim.threshold.value=-3;M.lim.knee.value=0;M.lim.ratio.value=20;M.lim.attack.value=0.003;M.lim.release.value=0.25;M.mlp.connect(M.lim);M.lim.connect(c.destination);
+  M.bus=c.createGain();M.bus.connect(M.master);
+  try{const conv=c.createConvolver();conv.buffer=_impulse(c,2.6,2.4);const w=c.createGain();w.gain.value=ST().rev;M.revWet=w;M.bus.connect(conv);conv.connect(w);w.connect(M.master);}
+  catch(e){const dly=c.createDelay(1);dly.delayTime.value=0.35;const fb=c.createGain();fb.gain.value=0.32;const w=c.createGain();w.gain.value=ST().rev*0.55;M.revWet=w;M.bus.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(w);w.connect(M.master);}
+  M.padFilt=c.createBiquadFilter();M.padFilt.type='lowpass';M.padFilt.frequency.value=1100;M.padFilt.Q.value=0.5;
+  M.padGain=c.createGain();M.padGain.gain.value=0;M.padFilt.connect(M.padGain);M.padGain.connect(M.bus);
+  [146.83,174.61,220,293.66].forEach((f,k)=>{const o=c.createOscillator();o.type=k%2?'triangle':'sine';o.frequency.value=f;const g=c.createGain();g.gain.value=0.2;o.connect(g);g.connect(M.padFilt);o.start();const o2=c.createOscillator();o2.type='sine';o2.frequency.value=f*1.004;const g2=c.createGain();g2.gain.value=0.11;o2.connect(g2);g2.connect(M.padFilt);o2.start();o._d=o2;M.padOsc.push(o);});
+  M.sched=c.currentTime+0.1;}
+function thump(t0,v){const c=M.ctx;const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t0);o.frequency.exponentialRampToValueAtTime(46,t0+0.25);const g=c.createGain();g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.42);o.connect(g);g.connect(M.master);o.start(t0);o.stop(t0+0.46);}
+function padChord(fr){if(!M.ctx)return;const now=M.ctx.currentTime;M.padOsc.forEach((o,k)=>{if(fr[k]!=null){o.frequency.setTargetAtTime(fr[k],now,0.5);if(o._d)o._d.frequency.setTargetAtTime(fr[k]*1.004,now,0.5);}});}
+function piano(t0,f,v,dur){const c=M.ctx;dur=dur||2.6;const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);const o=c.createOscillator();o.type='sine';o.frequency.value=f;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=f*2.001;const g2=c.createGain();g2.gain.value=0.16;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(M.bus);o.start(t0);o2.start(t0);o.stop(t0+dur+0.1);o2.stop(t0+dur+0.1);}
+function pianoChord(t0,fr,v){fr.forEach((f,k)=>piano(t0+k*0.09,f,v*0.7,3.4));}
+function subPulse(t0,v){const c=M.ctx;const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(76,t0);o.frequency.exponentialRampToValueAtTime(44,t0+0.18);const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+0.02);g.gain.exponentialRampToValueAtTime(0.001,t0+0.5);o.connect(g);g.connect(M.master);o.start(t0);o.stop(t0+0.55);}
+const CHORDS=[[146.83,174.61,220,293.66],[146.83,174.61,220,261.63],[146.83,174.61,220,311.13],[146.83,174.61,207.65,311.13],[146.83,220,293.66,440],[110,146.83,174.61,220],[116.54,146.83,174.61,233.08],[174.61,220,261.63,349.23]];
+const PADLV=[0.07,0.08,0.12,0.115,0.045,0.1,0.095,0.1];
+const PADCUT=[1100,1300,1600,1400,800,1150,2600,3200];
+function musicScene(i){if(!M.ctx)return;const c=M.ctx,now=c.currentTime,st=ST();padChord(CHORDS[i]||CHORDS[0]);
+  M.padGain.gain.cancelScheduledValues(now);M.padGain.gain.setValueAtTime(M.padGain.gain.value,now);
+  if(i!==2)M.padGain.gain.linearRampToValueAtTime(PADLV[i]*st.padMul,now+1.3);
+  M.padFilt.frequency.setTargetAtTime(PADCUT[i]*st.cutMul,now,0.9);
+  if(i===6)pianoChord(now+0.2,[233.08,293.66,349.23,466.16],0.085*st.pianoMul);
+  if(i===7)pianoChord(now+0.2,[349.23,440,523.25],0.08*st.pianoMul);}
+function musicTick(){if(!M.ctx)return;const c=M.ctx;if(!playing)return;if(c.state==='suspended'){c.resume();return;}const i=sceneAt(t),ls=t-B[i],st=ST();
+  const P=(t0,f,v,d)=>piano(t0,f,v*st.pianoMul,d);const SP=(t0,v)=>{if(st.pulseMul>0.01)subPulse(t0,v*st.pulseMul);};
+  if(i===2&&M.padGain){const rise=Math.min(1,ls/9);const trem=1+0.14*Math.sin(c.currentTime*5.5);M.padGain.gain.value=(0.05+0.1*rise)*trem*st.padMul;M.padFilt.frequency.value=(850+rise*1500)*st.cutMul;}
+  const ARP=[392.0,440,523.25,587.33,659.25];
+  while(M.sched<c.currentTime+0.2){const tt=M.sched;
+    if(i===0){if(M.beat%16===0)P(tt,392.0,0.06,3.2);if(M.beat%16===9)P(tt,329.63,0.045,3);}
+    else if(i===1){if(M.beat%8===0)SP(tt,0.15);if(M.beat%16===6)P(tt,293.66,0.055,2.8);}
+    else if(i===2){const d=2+Math.floor(ls/3);if(M.beat%Math.max(2,7-d)===0)SP(tt,0.14);if(M.beat%14===0)P(tt,311.13,0.05,2.2);}
+    else if(i===3){if(M.beat%4===0)P(tt,(M.beat/4)%2?293.66:311.13,0.06,1.6);if(M.beat%8===0)SP(tt,0.13);}
+    else if(i===4){if(M.beat%26===0)P(tt,349.23,0.06,3.8);}
+    else if(i===5){const d=Math.floor(ls/2);if(M.beat%Math.max(3,8-d)===0)SP(tt,0.2);if(M.beat%16===0)P(tt,174.61,0.06,2.4);}
+    else if(i===6){if(M.beat%6===0)P(tt,[233.08,293.66,349.23,466.16][(M.beat/6)%4|0],0.075,2.8);}
+    else if(i===7){if(M.beat%8===0)P(tt,[349.23,440,523.25][(M.beat/8)%3|0],0.07,3);}
+    if(st.arp&&i!==4&&M.beat%2===0)piano(tt,ARP[(M.beat/2)%ARP.length|0]*(i>=6?1.5:1),0.02,0.5);
+    if(st.bell&&M.beat%24===0)piano(tt,[784,880,1047][(M.beat/24)%3|0],0.028,4.2);
+    M.sched+=60/120/2;M.beat++;}}
+
+// ===== 旁白（多語言 + Dori 真人音檔）=====
+const LANG={
+ zh:{name:'中文',code:'zh-TW',
+  narr:[
+   '同事順口一問：山苦瓜，下週會不會缺貨？',
+   '問題丟到我們供應鏈，這題的答案，就得湊齊四塊拼圖：倉管，庫存還有多少？生管，原料夠不夠？採購，下一批哪天到？品管，檢驗報告何時出？我手上只有其中一塊，剩下的，得一個個去問同事。',
+   '當然我也可以自己查，但光是翻資料，就得攤開庫存表、預估表、交期表、採購單、驗收紀錄、品檢記錄——六張表一張一張比對，耗掉一整個下午。',
+   '更麻煩的是，ERP 跟 新得利，兩邊數字還對不起來。到底該信哪一個？',
+   '天黑了，忙了一整天。我最放不下的還是——這個答案，真的對嗎？',
+   '而山苦瓜，只是這週要顧的幾百個品項，其中一個而已。',
+   '那如果，有一位真正懂供應鏈的 AI 同事，能即時回答這些問題呢？同事問一句，剩下的，都交給它。',
+   '同樣的問題，同事再問一次。這一次，幾秒就有答案。同事隨問，AI 隨答——我們，省下很多的時間。'],
+  q:'山苦瓜，下週會不會缺貨？',ans:'「不會。我幫你看過了。」',slogan:'隨問，隨答。',
+  depts:['倉管','生管','採購','品管'],tables:['庫存表','預估表','交期表','採購單','驗收紀錄','品檢記錄'],
+  s2:'一個問題，被切成<b style="color:#ff8a4a">四塊</b>。',
+  s3:'六張表，<b style="color:#ff8a4a">怎麼也對不完</b>。',
+  sA:'ERP 一個數，新得利另一個數。到底，<b style="color:#ff8a4a">信哪一個</b>？',
+  s4a:'忙了一整天。',s4b:'還是不確定——<br>算得<b style="color:#ff8a4a">對不對</b>。<span class="cur"></span>',
+  sB:'而這，只是這週的<b style="color:#ff8a4a">其中一個</b>品項。',
+  s5:'<span style="color:#c89a80">如果……</span><br>有一個<span style="color:#ffb054">「懂供應鏈的 AI 同事」</span>？'},
+ en:{name:'English',code:'en-US',
+  narr:[
+   "A colleague casually asks: bitter gourd — will we run out next week?",
+   "The question lands on supply chain — and the answer is a four-piece puzzle: Warehouse, how much stock is left? Planning, do we have enough raw material? Purchasing, when does the next batch arrive? QC, when's the inspection report ready? I only hold one of those pieces — the rest, I ask for, colleague by colleague.",
+   "Sure, I could look it up myself — but just digging through the data means opening the stock sheet, the forecast, the lead-time sheet, purchase orders, receiving records, QC logs — six sheets, cross-checked one by one, a whole afternoon gone.",
+   "Worse still, ERP and the second inventory system don't even agree. Which number do I trust?",
+   "Night falls. A whole day's work. And what I still can't shake is — is this answer even right?",
+   "And bitter gourd is just one of the hundreds of items I'm watching this week.",
+   "But what if there were an AI teammate who truly understood supply chain — and could answer these questions instantly? A colleague just asks, and it handles the rest.",
+   "The same question, asked again by a colleague. This time, the answer comes in seconds. They ask, it answers — and we get a lot of time back."],
+  q:'Bitter gourd — will we run out next week?',ans:'“No. I’ve already checked for you.”',slogan:'Ask anytime. Answered instantly.',
+  depts:['Warehouse','Planning','Purchasing','QC'],tables:['Stock','Forecast','Lead-time','PO','Receiving','QC log'],
+  s2:'One question, <b style="color:#ff8a4a">split four ways</b>.',
+  s3:'Six sheets that <b style="color:#ff8a4a">never reconcile</b>.',
+  sA:'ERP says one number, 新得利 another. <b style="color:#ff8a4a">Which do I trust</b>?',
+  s4a:"A whole day's work.",s4b:'Still not sure the numbers <b style="color:#ff8a4a">add up</b>.<span class="cur"></span>',
+  sB:'And this is just <b style="color:#ff8a4a">one item</b> this week.',
+  s5:'<span style="color:#c89a80">What if…</span><br>there were an <span style="color:#ffb054">AI that truly knows supply chain</span>?'},
+ ja:{name:'日本語',code:'ja-JP',
+  narr:[
+   '同僚が軽く一言。ゴーヤ、来週は欠品する？',
+   '問題はサプライチェーンに回ってくる。その答えは、四つのピースを揃えないと出ない。倉庫管理、在庫はあといくつ？生産管理、原料は足りる？購買、次のロットはいつ入る？品質管理、検査報告はいつ出る？私が持っているのは、そのうちのひとつだけ。残りは、同僚に一人ずつ聞いて回る。',
+   'もちろん自分で調べてもいい。でも資料をめくるだけでも、在庫表、予測表、納期表、発注書、検収記録、品質検査記録——六枚の表を広げて、一枚ずつ照合して、午後がまるごと消える。',
+   '厄介なのは、ERPと別の在庫システムで数字が合わないこと。どちらを信じればいい？',
+   '日が暮れ、丸一日働いた。それでも引っかかるのは——この答え、本当に正しい？',
+   'そしてゴーヤは、今週見るべき数百の品目のひとつにすぎない。',
+   'もし、サプライチェーンを本当に理解したAIの同僚がいて、こうした質問に即座に答えてくれたら？同僚はひと言聞くだけ、あとは全部任せられる。',
+   '同じ質問を、同僚がもう一度。今度は数秒で答えが出る。彼が聞けば、AIが答える——そして私たちは、多くの時間を取り戻す。'],
+  q:'ゴーヤ、来週は欠品する？',ans:'「いいえ。確認しておきました。」',slogan:'聞けば、すぐ答える。',
+  depts:['倉庫','生産','購買','品質'],tables:['在庫表','予測表','納期表','発注書','検収記録','品質検査'],
+  s2:'ひとつの質問が、<b style="color:#ff8a4a">四つに分かれる</b>。',
+  s3:'六枚の表が、<b style="color:#ff8a4a">どうしても合わない</b>。',
+  sA:'ERPとひとつ、新得利と別の数字。<b style="color:#ff8a4a">どっちを信じる</b>？',
+  s4a:'丸一日働いた。',s4b:'それでも確信が持てない——<br>数字は<b style="color:#ff8a4a">合っているか</b>。<span class="cur"></span>',
+  sB:'これは、今週の<b style="color:#ff8a4a">ひとつの品目</b>にすぎない。',
+  s5:'<span style="color:#c89a80">もし……</span><br><span style="color:#ffb054">「サプライチェーンを理解したAIの同僚」</span>がいたら？'}
+};
+LANG.dori=Object.assign({},LANG.zh,{name:'Dori 真人配音'});
+let lang='dori',L=LANG[lang];
+let NARR=L.narr;
+const N={on:true,active:false,voice:null,pending:null,guard:null,poll:null,cur:null,curClip:null,sup:('speechSynthesis' in window)};
+const VO=[];for(let _i=0;_i<8;_i++){const a=new Audio('audio/s'+(_i+1)+'.mp3');a.preload='auto';VO.push(a);}
+const NARR_ZH=LANG.zh.narr;
+const _frac=(txt,names)=>names.map(n=>{const idx=txt.indexOf(n);return idx<0?1:idx/txt.length;});
+const VO2FRAC=_frac(NARR_ZH[1],DEPTS);
+const VO3FRAC=_frac(NARR_ZH[2],LBL);
+function useVO(i){return N.on&&lang==='dori'&&VO[i]&&!VO[i].error;}
+function playClip(i){const a=VO[i];if(!a){if(N.sup)doSpeak(i);return;}N.curClip=a;N.active=true;duck();
+  try{a.currentTime=0;a.playbackRate=speed;}catch(e){}
+  a._rz=0;
+  clearTimeout(N.guard);N.guard=setTimeout(()=>{if(N.curClip===a){N.active=false;duck();}},40000);
+  a.onended=()=>{if(N.curClip!==a)return;if(a.duration&&a.currentTime<a.duration-0.6&&(a._rz=a._rz+1)<=3){const pp=a.play();if(pp&&pp.catch)pp.catch(()=>{});return;} clearTimeout(N.guard);N.active=false;duck();};
+  a.onerror=()=>{if(N.curClip===a){N.curClip=null;clearTimeout(N.guard);if(N.sup)doSpeak(i);else{N.active=false;duck();}}};
+  const p=a.play();if(p&&p.catch)p.catch(()=>{});}
+function allVoices(){return N.sup?speechSynthesis.getVoices():[];}
+function pickVoice(){if(!N.sup)return;const all=allVoices();const rx=new RegExp('^'+(lang==='dori'?'zh':lang),'i');const full=L.code.toLowerCase().replace('_','-');
+  const vs=all.filter(v=>rx.test(v.lang));
+  const exact=vs.filter(v=>v.lang.toLowerCase().replace('_','-')===full);const pool=exact.length?exact:vs;
+  N.voice=pool.find(v=>/online|natural|neural|曉|雲/i.test(v.name))||pool.find(v=>/google/i.test(v.name))||pool.find(v=>!/hanhan/i.test(v.name))||pool[0]||vs[0]||null;}
+function applyLang(code){if(!LANG[code])return;lang=code;L=LANG[code];NARR=L.narr;
+  const set=(id,html)=>{const el=$(id);if(el)el.innerHTML=html;};
+  set('s2line',L.s2);set('s3line',L.s3);set('sAline',L.sA);set('s4a',L.s4a);set('s4b',L.s4b);set('sBline',L.sB);set('s5line',L.s5);
+  const sl=$('slogan');if(sl)sl.textContent=L.slogan;
+  deptEls.forEach((el,k)=>{if(L.depts[k])el.textContent=L.depts[k];});
+  lblEls.forEach((el,k)=>{if(L.tables[k])el.textContent=L.tables[k];});
+  const a=$('langSel'),b=$('langSel0');if(a)a.value=code;if(b)b.value=code;
+  pickVoice();
+  if(typeof syncSpeedBtn==='function')syncSpeedBtn();
+  if(started)speak(sceneAt(t));}
+function buildLangSel(){['langSel','langSel0'].forEach(id=>{const sel=$(id);if(!sel)return;sel.innerHTML='';Object.keys(LANG).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent='🌐 '+LANG[k].name;sel.appendChild(o);});sel.value=lang;});}
+if(N.sup){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+buildLangSel();
+function duck(){if(!M.master)return;const tgt=M.muted?0:(N.on&&N.active?M.vol*0.22:M.vol);try{M.master.gain.setTargetAtTime(tgt,M.ctx.currentTime,0.12);}catch(e){M.master.gain.value=tgt;}}
+function stopNarr(){clearTimeout(N.pending);clearTimeout(N.guard);clearInterval(N.poll);N.cur=null;
+  if(N.curClip){try{N.curClip.pause();N.curClip.onended=N.curClip.onerror=null;}catch(e){}N.curClip=null;}
+  if(N.sup)speechSynthesis.cancel();N.active=false;duck();}
+function doSpeak(i){const txt=NARR[i];if(!txt)return;
+  const parts=[];(txt.match(/[^。．.！!？?]+[。．.！!？?]?/g)||[txt]).forEach(function(seg){seg=seg.trim();if(!seg)return;if(seg.length<=42){parts.push(seg);}else{(seg.match(/[^、，,；;：—]+[、，,；;：—]*/g)||[seg]).forEach(function(s){s=s.trim();if(s)parts.push(s);});}});
+  const token={};N.cur=token;let idx=0;
+  const next=()=>{if(N.cur!==token)return;clearTimeout(N.guard);if(idx>=parts.length){if(i===2)lblShown.fill(1);if(i===1)qTarget=3;N.active=false;duck();return;}
+    const chunk=parts[idx++];let spk=chunk;if(/^zh/i.test(L.code))spk=spk.replace(/AI/g,'A I');
+    if(i===2)for(let k=0;k<LBL.length;k++){if(chunk.indexOf(LBL[k])>=0||(L.tables[k]&&chunk.toLowerCase().indexOf(L.tables[k].toLowerCase())>=0))lblShown[k]=1;}
+    if(i===1)for(let k=0;k<DEPTS.length;k++){if(chunk.indexOf(DEPTS[k])>=0||(L.depts[k]&&chunk.toLowerCase().indexOf(L.depts[k].toLowerCase())>=0))qTarget=k;}
+    const u=new SpeechSynthesisUtterance(spk);if(N.voice)u.voice=N.voice;u.lang=L.code;u.rate=(i<=3?0.97:1.0);u.pitch=1.0;u.volume=1;
+    u.onend=u.onerror=()=>{if(N.cur===token)next();};
+    N.guard=setTimeout(()=>{if(N.cur===token){N.active=false;duck();}},14000);
+    try{speechSynthesis.speak(u);}catch(e){next();}};
+  next();}
+function speak(i){stopNarr();if(!N.on)return;
+  if(useVO(i)){N.active=true;duck();N.pending=setTimeout(()=>playClip(i),300);return;}
+  if(!N.sup)return;const txt=NARR[i];if(!txt)return;N.active=true;duck();N.pending=setTimeout(()=>doSpeak(i),450);}
+function speakNow(i){if(!N.on)return;stopNarr();
+  if(useVO(i)){N.active=true;duck();playClip(i);return;}
+  if(!N.sup)return;const txt=NARR[i];if(!txt)return;N.active=true;duck();doSpeak(i);}
+
+function sceneAt(tt){for(let i=0;i<DUR.length;i++){if(tt<B[i+1]-1e-6)return i;}return DUR.length-1;}
+let curScene=-1;
+const SCENES=[...document.querySelectorAll('.scene')];
+function onEnter(i){
+  if(i===0){$('clock').textContent='09:14';}
+  if(i===4){$('clock').textContent='21:47';}
+  if(i===2)lblShown.fill(0);
+  if(i===1)qTarget=-1;
+  musicScene(i);speak(i);
+}
+function sceneOpacity(i){const s=B[i],e=B[i+1];
+  let inn=(i===0)?smooth(t/1.0):smooth((t-s)/FADE);
+  let out=(i===DUR.length-1)?1:(1-smooth((t-(e-FADE))/FADE));
+  return clamp(inn*out,0,1);}
+function render(){
+  const i=sceneAt(t);
+  if(i!==curScene){curScene=i;if(started)onEnter(i);}
+  for(let k=0;k<SCENES.length;k++)SCENES[k].style.opacity=sceneOpacity(k).toFixed(3);
+  const ls=t-B[i];
+  if(N.on&&lang==='dori'&&i===1&&VO[1]&&!VO[1].paused){const d=VO[1].duration||0,ct=VO[1].currentTime;
+    if(d)for(let k=DEPTS.length-1;k>=0;k--){if(ct>=VO2FRAC[k]*d){qTarget=k;break;}}}
+  if(N.on&&lang==='dori'&&i===2&&VO[2]&&!VO[2].paused){const d=VO[2].duration||0,ct=VO[2].currentTime;if(d)for(let k=0;k<LBL.length;k++)if(ct>=VO3FRAC[k]*d)lblShown[k]=1;}
+
+  $('darkness').style.opacity=pw(B,[0,0.03,0.08,0.14,0.18,0.15,0.03,0,0]).toFixed(3);
+  $('clock').textContent=(i>=4)?'21:47':'09:14';
+  $('clock').style.opacity=(((i===0)?smooth((ls-0.3)/1):(i===4)?smooth(ls/0.4):0)*sceneOpacity(i)).toFixed(3);
+
+  {const sl=$('slash1');const f=clamp((ls-0.25)/0.5,0,1);
+   sl.style.opacity=(f>0&&f<1)?String(1-Math.abs(f-0.5)*2):'0';
+   const done=typeInto($('q1'),L.q,0.8,9,ls,true);
+   $('cam1').style.transform='scale('+(1.0+0.06*easeIO(clamp((ls-1)/5,0,1)))+')';
+   if(done&&!q1done){q1done=true;if(M.ctx)thump(M.ctx.currentTime,0.6);}
+  }
+  {const ti=N.on?qTarget:Math.min(3,Math.floor(ls/2.5));
+   vilEls.forEach((el,k)=>{el.classList.toggle('lit',k<=ti&&ti>=0);});
+   $('s2line').style.opacity=smooth((ls-1.0)/1.0).toFixed(3);
+   $('cam2').style.transform='scale('+(1.0+0.05*easeIO(clamp(ls/10,0,1)))+')';
+  }
+  {lblEls.forEach((el,k)=>{el.classList.toggle('on',N.on?!!lblShown[k]:smooth((ls-LBL_AT[k])/0.7)>0.5);});
+   if(N.on){$('s3line').style.transition='opacity .8s ease';$('s3line').style.opacity=lblShown.every(Boolean)?'1':'0';}else{$('s3line').style.transition='none';$('s3line').style.opacity=smooth((ls-5.0)/1.0).toFixed(3);}
+   $('cam3').style.transform='scale('+(1.0+0.07*easeIO(clamp(ls/10,0,1)))+')';
+  }
+  {$('sAline').style.opacity=smooth((ls-1.4)/1.0).toFixed(3);
+   $('camA').style.transform='scale('+(1.0+0.05*easeIO(clamp(ls/7,0,1)))+')';
+  }
+  {$('cam4').style.transform='scale('+(1.0+0.04*easeIO(clamp(ls/5,0,1)))+')';}
+  {bcards.forEach(d=>{d.style.opacity=smooth((ls-(+d.dataset.delay))/0.6).toFixed(2);});
+   $('sBline').style.opacity=smooth((ls-3.6)/1.0).toFixed(3);
+   $('camB').style.transform='scale('+(1.05-0.05*easeOut(clamp(ls/4,0,1)))+')';
+  }
+  {$('cam5').style.transform='scale('+(1.0+0.04*easeIO(clamp(ls/9,0,1)))+')';}
+  {typeInto($('askback'),L.q,0.0,16,ls,false);
+   typeInto($('ans'),L.ans,0.9,11,ls,true);
+   $('slogan').style.opacity=smooth((ls-2.1)/0.8).toFixed(3);
+  }
+  if(tlPhasesEl){const ch=tlPhasesEl.children;const af=N.on?clamp(segElapsed/estDur(i),0,1):clamp((t-B[i])/DUR[i],0,1);for(let j=0;j<ch.length;j++){ch[j].classList.toggle('active',j===i);ch[j].classList.toggle('done',j<i);ch[j].querySelector('.pb i').style.width=(j<i?100:(j===i?af*100:0))+'%';}
+    if(bp2)bp2.textContent=(playing&&t<TOTAL)?'⏸ 暫停':'▶ 播放';}
+}
+let q1done=false;
+
+let segElapsed=0,segActive=-1;
+function estDur(j){if(!N.on)return DUR[j];if(VO[j]&&VO[j].duration)return Math.max(DUR[j],VO[j].duration);const n=(NARR[j]||'').length;return Math.max(DUR[j],n*0.23+1);}
+function loop(now){
+  if(!lastTs)lastTs=now;let dt=(now-lastTs)/1000;lastTs=now;if(dt>0.1)dt=0.1;
+  const rawDt=dt;dt*=speed;
+  checkLayout();
+  if(started&&playing){
+    const ci=sceneAt(t);let nt=t+dt;
+    const hp=B[ci+1]-FADE-0.05;
+    if(N.on&&N.active&&ci<DUR.length-1&&nt>=hp)nt=Math.min(nt,hp);
+    if(N.on&&N.active&&nt>=TOTAL)nt=Math.min(nt,TOTAL-0.01);
+    t=nt;if(t>=TOTAL){t=TOTAL;playing=false;}
+    const cs=sceneAt(t);if(cs!==segActive){segActive=cs;segElapsed=0;}segElapsed+=rawDt;
+  }
+  if(started){render();musicTick();}
+  requestAnimationFrame(loop);
+}
+
+function begin(){started=true;playing=true;t=0;lastTs=0;curScene=0;q1done=false;$('start').classList.add('hide');$('bottomUI').classList.add('show');document.body.classList.add('cine');initAudio();unlockAudio();musicScene(0);speakNow(0);try{const el=document.documentElement;const rf=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;if(rf){const p=rf.call(el);if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+function unlockAudio(){try{if(M.ctx&&M.ctx.state==='suspended')M.ctx.resume();}catch(e){}}
+function nextScene(){if(!started)return;for(let i=1;i<B.length;i++){if(B[i]>t+0.05){t=B[i];if(t>=TOTAL){t=TOTAL;playing=false;}return;}}t=TOTAL;playing=false;}
+function replay(){if(!started){begin();return;}t=0;playing=true;lastTs=0;curScene=-1;q1done=false;stopNarr();}
+function toggle(){if(!started)return;if(t>=TOTAL){replay();return;}playing=!playing;
+  if(!playing){
+    if(N.curClip&&!N.curClip.paused){clearTimeout(N.pending);clearTimeout(N.guard);N.curClip.pause();}
+    else stopNarr();
+    try{if(M.ctx)M.ctx.suspend();}catch(e){}}
+  else{
+    try{if(M.ctx)M.ctx.resume();}catch(e){}
+    if(N.curClip&&N.curClip.paused&&!N.curClip.ended){N.active=true;duck();const p=N.curClip.play();if(p&&p.catch)p.catch(()=>{});}
+    else if(N.on)speak(sceneAt(t));}}
+$('playBtn').addEventListener('click',e=>{e.stopPropagation();begin();});
+stage.addEventListener('click',e=>{if(!started)return;if(e.target.id==='playBtn')return;if(e.target.closest&&e.target.closest('#bottomUI'))return;nextScene();});
+['click','mousedown'].forEach(ev=>$('bottomUI').addEventListener(ev,e=>e.stopPropagation()));
+addEventListener('keydown',e=>{
+  const tn=e.target&&e.target.tagName;if(tn==='SELECT'||tn==='INPUT'||tn==='TEXTAREA')return;
+  if(e.code==='Space'){e.preventDefault();started?toggle():begin();}
+  else if(e.code==='ArrowRight'){e.preventDefault();nextScene();}
+  else if(e.key==='r'||e.key==='R'){e.preventDefault();replay();}
+  else if(e.key==='m'||e.key==='M'){$('btnMute2').click();}
+  else if(e.key==='n'||e.key==='N'){$('btnNarr2').click();}
+});
+const PHN=['一句話的問題','被切成四塊','被表淹沒','數字打架','深夜不確定','不只一個品項','一抹希望','隨問隨答'];
+const tlPhasesEl=$('tlPhases');
+const bp2=$('btnPlay2');
+let speed=1;const SPEEDS=[1,1.25,1.5,2,0.5];let si=0;
+PHN.forEach((nm,i)=>{const d=document.createElement('div');d.className='ph';d.innerHTML='<div class="dot"></div><div class="pn">'+(i+1)+'. '+nm+'</div><div class="pb"><i></i></div>';d.addEventListener('click',e=>{e.stopPropagation();jumpTo(i);});tlPhasesEl.appendChild(d);});
+function jumpTo(i){const wp=started?playing:true;if(!started){begin();}i=clamp(i,0,DUR.length-1);t=B[i];curScene=-1;q1done=(i!==0);playing=wp;lastTs=0;stopNarr();render();}
+$('btnPrev').addEventListener('click',e=>{e.stopPropagation();jumpTo(sceneAt(t)-1);});
+$('btnNext2').addEventListener('click',e=>{e.stopPropagation();jumpTo(sceneAt(t)+1);});
+bp2.addEventListener('click',e=>{e.stopPropagation();started?toggle():begin();});
+$('btnReplay2').addEventListener('click',e=>{e.stopPropagation();replay();});
+$('btnSpeed').addEventListener('click',e=>{e.stopPropagation();if(N.on&&lang!=='dori')return;si=(si+1)%SPEEDS.length;speed=SPEEDS[si];VO.forEach(a=>{try{a.playbackRate=speed;}catch(_){}});$('btnSpeed').textContent='速度 ×'+speed;});
+function syncSpeedBtn(){const bs=$('btnSpeed');if(!bs)return;const dis=N.on&&lang!=='dori';bs.disabled=dis;bs.style.opacity=dis?'0.45':'';bs.title=dis?'系統 TTS 語音無法變速；改用「Dori 真人配音」即可調速':'';if(dis){si=0;speed=1;bs.textContent='速度 ×1';}}
+syncSpeedBtn();
+$('btnMute2').addEventListener('click',e=>{e.stopPropagation();if(!M.ctx)initAudio();M.muted=!M.muted;duck();$('btnMute2').textContent=M.muted?'🔇 靜音':'🔊 音樂';$('btnMute2').classList.toggle('on',!M.muted);});
+$('btnNarr2').addEventListener('click',e=>{e.stopPropagation();N.on=!N.on;if(!N.on)stopNarr();else if(started)speak(sceneAt(t));$('btnNarr2').textContent=N.on?'🗣 旁白':'🤐 旁白關';$('btnNarr2').classList.toggle('on',N.on);syncSpeedBtn();});
+['langSel','langSel0'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',e=>{e.stopPropagation();applyLang(e.target.value);});});
+['styleSel','styleSel0'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',e=>{e.stopPropagation();if(!M.ctx)initAudio();applyStyle(e.target.value);});});
+
+window.__seek=x=>{started=true;playing=false;$('start').classList.add('hide');document.body.classList.add('cine');t=clamp(x,0,TOTAL);curScene=-1;const i=sceneAt(t);curScene=i;render();};
+window.__t=()=>t;
+checkLayout();render();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
